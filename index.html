@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fertilizer Dosage Calculator | Athrav Agricure Pvt. Ltd.</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7f2;
+      color: #1f2937;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      border-top: 6px solid #1b5e20;
+    }
+    h1 {
+      margin-top: 0;
+      color: #1b5e20;
+      font-size: 24px;
+    }
+    .subtitle {
+      color: #4b5563;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 18px;
+      width: 100%;
+      padding: 12px;
+      background: #1b5e20;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #144717;
+    }
+    .result-box {
+      margin-top: 22px;
+      padding: 16px;
+      background: #edf7ed;
+      border-left: 4px solid #2e7d32;
+      border-radius: 6px;
+      display: none;
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .brand-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+    .brand-footer a {
+      color: #1b5e20;
+      font-weight: bold;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Fertilizer Dosage Calculator</h1>
+    <p class="subtitle">
+      Estimate crop nutrition requirement (PROM, Potash &amp; Gypsum) by <strong>Athrav Agricure Pvt. Ltd.</strong>
+    </p>
+
+    <label for="crop">Select Crop (Fasal)</label>
+    <select id="crop">
+      <option value="wheat">Wheat (Gehu)</option>
+      <option value="paddy">Paddy / Rice (Dhan)</option>
+      <option value="sugarcane">Sugarcane (Ganna)</option>
+      <option value="mustard">Mustard (Sarson)</option>
+    </select>
+
+    <label for="unit">Land Unit</label>
+    <select id="unit">
+      <option value="acre">Acre</option>
+      <option value="bigha_up">Bigha (Approx. 0.25 Acre)</option>
+    </select>
+
+    <label for="area">Land Area</label>
+    <input type="number" id="area" min="0.1" step="0.1" value="1" placeholder="Enter land area" />
+
+    <label for="potashType">Potash Variant</label>
+    <select id="potashType">
+      <option value="Red Potash">Red Potash</option>
+      <option value="Black Potash">Black Potash</option>
+      <option value="PDM Potash">PDM Potash</option>
+    </select>
+
+    <button type="button" onclick="calculateDosage()">Calculate Fertilizer Requirement</button>
+
+    <div class="result-box" id="resultBox">
+      <h3>Estimated Requirement</h3>
+      <p id="resultSummary"></p>
+      <ul id="dosageList"></ul>
+      <p class="note">
+        Note: These are indicative baseline estimates. Final application should follow soil testing and local agronomist guidance.
+      </p>
+    </div>
+
+    <div class="brand-footer">
+      Powered by <strong>Athrav Agricure Pvt. Ltd.</strong> (Lucknow, Uttar Pradesh) —
+      <a href="https://athravagricure.com" target="_blank" rel="noopener">Visit athravagricure.com</a>
+    </div>
+  </div>
+
+  <script>
+    function calculateDosage() {
+      const crop = document.getElementById("crop").value;
+      const unit = document.getElementById("unit").value;
+      const area = parseFloat(document.getElementById("area").value);
+      const potashType = document.getElementById("potashType").value;
+
+      if (isNaN(area) || area <= 0) {
+        alert("Please enter a valid land area greater than 0.");
+        return;
+      }
+
+      const acres = unit === "bigha_up" ? area * 0.25 : area;
+
+      const ratesPerAcre = {
+        wheat: { label: "Wheat (Gehu)", prom: 100, potash: 25, gypsum: 60 },
+        paddy: { label: "Paddy / Rice (Dhan)", prom: 100, potash: 25, gypsum: 50 },
+        sugarcane: { label: "Sugarcane (Ganna)", prom: 150, potash: 40, gypsum: 100 },
+        mustard: { label: "Mustard (Sarson)", prom: 80, potash: 20, gypsum: 80 }
+      };
+
+      const selected = ratesPerAcre[crop];
+      const promQty = (selected.prom * acres).toFixed(1);
+      const potashQty = (selected.potash * acres).toFixed(1);
+      const gypsumQty = (selected.gypsum * acres).toFixed(1);
+
+      document.getElementById("resultSummary").innerHTML =
+        `For <strong>${area} ${unit === "bigha_up" ? "Bigha" : "Acre"}</strong> (${acres.toFixed(2)} Acres equivalent) of <strong>${selected.label}</strong>:`;
+
+      document.getElementById("dosageList").innerHTML = `
+        <li><strong>PROM (Phosphate Rich Organic Manure):</strong> ~${promQty} kg</li>
+        <li><strong>${potashType}:</strong> ~${potashQty} kg</li>
+        <li><strong>Gypsum:</strong> ~${gypsumQty} kg</li>
+      `;
+
+      document.getElementById("resultBox").style.display = "block";
+    }
+  </script>
+</body>
+</html>
